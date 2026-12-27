@@ -1,6 +1,10 @@
 /* What a Ruby program needs around it on the board: a start, an end, and a clock on the collector. */
+#include <errno.h>
+#include <time.h>
+#include <unistd.h>
 #include <stdio.h>
 #include <stdint.h>
+#include "esp_heap_caps.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -27,6 +31,11 @@ unsigned spin_esp32_collections(void) { return collections; }
 unsigned spin_esp32_longest_collection_us(void) { return longest_us; }
 unsigned spin_esp32_free_heap(void) { return esp_get_free_heap_size(); }
 
+/* Ruby only says "out of memory". The size tells a full heap from one request that is too large. */
+static void allocation_failed(size_t size, uint32_t caps, const char *function) {
+  printf("[spin-esp32] no memory for %u bytes, largest free block %u\n", (unsigned)size, (unsigned)heap_caps_get_largest_free_block(caps));
+}
+
 static void finish(int status) {
   fflush(NULL);
   printf("[spin-esp32] exit=%d collections=%u longest_us=%u total_us=%llu heap_free=%u heap_low=%u stack_free=%u\n", status,
@@ -47,6 +56,19 @@ void spin_esp32_run(void) {
   char *argv[] = {"program", NULL};
   ruby_task = xTaskGetCurrentTaskHandle();
   setvbuf(stdout, NULL, _IOLBF, 256);
+  heap_caps_register_failed_alloc_callback(allocation_failed);
   puts("[spin-esp32] start");
   finish(spin_esp32_program(1, argv));
+}
+
+/* ESP-IDF has usleep, which lets other tasks run, and no nanosleep. */
+int nanosleep(const struct timespec *wanted, struct timespec *left) {
+  if (wanted->tv_sec < 0 || wanted->tv_nsec < 0 || wanted->tv_nsec > 999999999L) {
+    errno = EINVAL;
+    return -1;
+  }
+  for (time_t second = 0; second < wanted->tv_sec; second++) usleep(1000000);
+  usleep((useconds_t)((wanted->tv_nsec + 999) / 1000));
+  if (left) left->tv_sec = 0, left->tv_nsec = 0;
+  return 0;
 }
