@@ -1,117 +1,54 @@
 # spin-esp32
 
-A minimal, dependency-free Ruby gem template that works on **CRuby** (via RubyGems and Bundler) and **Spinel** (via `spin` packages and native AOT compilation) from day one.
+Ruby programs as firmware for the ESP32-S3. [Spinel](https://github.com/matz/spinel) compiles the Ruby to C, and the
+Arduino ESP32 core turns it into an image. There is no interpreter on the board.
 
-Built on top of upstream Spinel's library workflow (`spin new mylib --lib`) with RubyGems packaging, dual-spelling `Bundler.require` support, single-initialization checks, and cross-runtime parity verification.
+**Early work.** The examples run in Espressif's emulator. Nothing has run on a real board yet, and there is no API for pins,
+I2C, displays or Wi-Fi.
 
-## Quick start
+## Set up
 
-### Option A: Create a sibling gem locally
+- Ruby 3.2 or later, and a built checkout of Spinel `2026.12.22.1`: set `SPINEL_ROOT` to it, or have its `spinel` on `PATH`.
+  Later commits do not build here yet: `lib/sp_net.c` needs `SCM_RIGHTS`, which ESP-IDF does not have.
+- `arduino-cli core install esp32:esp32@3.3.10`. The core is looked for in `~/Library/Arduino15`; set `ARDUINO_DATA` if it is elsewhere.
+- For the emulator, `qemu-system-xtensa` from [Espressif's QEMU](https://github.com/espressif/qemu/releases): set `SPIN_ESP32_QEMU` to it.
 
-```sh
-./bin/new-gem spin-slug          # Ruby Spins family name
-# or any independent name:
-./bin/new-gem my-library
-```
-
-`bin/new-gem` creates a clean sibling directory (`../spin-slug`) without touching this template checkout, copying `.git`, or inheriting credentials.
-
-### Option B: GitHub "Use this template"
-
-After creating your repository from this template and cloning it locally, run the one-time in-place rename:
+## Use
 
 ```sh
-./bin/new-gem --in-place spin-slug
+spin-esp32 qemu examples/hello.rb     # build, and run in the emulator
+spin-esp32 build examples/hello.rb    # build for the board
+spin-esp32 flash examples/hello.rb    # build, and write it to the board
+spin-esp32 monitor                    # the board's console
 ```
 
-Then update the editable metadata in `spin-slug.gemspec`, `LICENSE`, and this `README.md`.
+Options after `--` go to Spinel. The first build also compiles Spinel's runtime, which is kept in `build/esp32`.
 
-### Verify both runtimes
+`flash` builds for a board with OPI PSRAM and the 3 MB "huge app" partition.
+
+```ruby
+require "spin_esp32"
+
+SpinEsp32.free_heap                # bytes
+SpinEsp32.collections              # how often the garbage collector ran
+SpinEsp32.longest_collection_us    # its longest pause
+```
+
+On a computer these answer 0, so a program also runs there.
+
+## On the board
+
+- Ruby runs on one task with a 32 KB stack. Spinel refuses `Thread`, `Mutex` and `Queue` there.
+- `Integer` is 32 bits before it becomes a Bignum.
+- When the program ends, the firmware prints the exit status and the heap and collector figures, and stays idle.
+- The emulator has no PSRAM, and its clock follows the computer's: don't read pause times from it.
+
+## Test
 
 ```sh
-./bin/verify
+ruby tool_test/all.rb                    # the command, no compiler needed
+bin/verify                               # the library, on CRuby and Spinel
+spin-esp32 qemu examples/churn.rb        # 10,000 rounds of allocation, and the heap stays level
 ```
 
-To emit a machine-readable compatibility report (including gem version, source digest, compiler repository and full revision, target, platform, adapter, entry points, commands, separated `compile`/`load`/`behavior`/`unsupported_or_skipped` stages, and outcome):
-
-```sh
-./bin/verify --spinel-root /path/to/spinel --report build/compat-report.json
-./bin/compat-report check build/compat-report.json --compiler-repo ... --compiler-rev ...
-./bin/compat-report table build/compat-report.json
-```
-
-`bin/verify` exits nonzero if any tool is missing, compilation fails, or CRuby and Spinel disagree:
-
-1. Checks version agreement across `spin.toml`, `lib/spin_esp32.rb`, and `spin-esp32.gemspec`.
-2. Runs `ruby -Ilib test/spin_esp32_test.rb` and `spin test` against the committed `test/spin_esp32_test.expected` snapshot (never silently regenerating snapshots).
-3. Validates `sig/` with `rbs -I sig validate` and builds the same test with Spinel seeded from it (`--rbs sig --strict-rbs`, C compiled with `-DSP_RBS_CHECK`), against the same snapshot.
-4. Builds and installs the `.gem` into an isolated `GEM_HOME`/`GEM_PATH`, runs `bundle install --local` with a plain `Gemfile` (`gem "spin-esp32"`, no `require:` override), asserts `Bundler.require` defines the exact constant and version, and checks both require orders execute initialization exactly once, and checks the installed gem ships `sig/spin_esp32.rbs`.
-5. Scaffolds an independent sibling Spinel app (`spin new consumer && spin add spin-esp32 --path ...`), tests each literal `require` spelling via `spin run`, and compares stdout and exit status against the installed CRuby gem.
-
-## Package layout (one implementation)
-
-| File | Responsibility |
-| --- | --- |
-| `lib/spin_esp32.rb` | Canonical `SpinEsp32` implementation |
-| `lib/spin-esp32.rb` | `require_relative "spin_esp32"` for plain `Bundler.require` |
-| `spin-esp32.rb` | `require_relative "lib/spin_esp32"` for `spin` package default `require "spin-esp32"` |
-| `spin_esp32.rb` | `require_relative "lib/spin_esp32"` for explicit native `require "spin_esp32"` |
-| `spin.toml` | Spinel package manifest (`[package]` name and version) |
-| `sig/spin_esp32.rbs` | Handwritten RBS signatures for the public API, shipped in the gem |
-| `spin-esp32.gemspec` | RubyGems package specification (works before first git commit) |
-| `test/spin_esp32_test.rb` | Pure Spinel-compilable parity test (CRuby-only tooling stays in `bin/verify`) |
-
-For single-word gem names without hyphens (for example `mylib`), `bin/new-gem` omits the redundant hyphenated forwarding files automatically.
-
-## Type signatures (RBS)
-
-Every gem made from this template ships handwritten RBS signatures for its public API in `sig/spin_esp32.rbs` (`bin/new-gem` renames it with the gem). Editors and type checkers that read RBS pick them up from the installed gem, and `bin/verify` needs the `rbs` gem (`gem install rbs`) to validate them.
-
-Spinel can take them too, with `--rbs`. It trusts a signature and emits native code from it, so a wrong signature is a wrong native program. Build with `--strict-rbs`: it refuses a build where the code contradicts a signature or silently drops one, which a plain `--rbs` build ignores. `-DSP_RBS_CHECK` in the C flags also aborts when a value reaches a signed slot with another type at run time. `bin/verify` builds the parity test that way:
-
-```sh
-spinel --strict-require --rbs sig --strict-rbs --cc="cc -DSP_RBS_CHECK" -I lib test/spin_esp32_test.rb -o build/test/spin_esp32_test_rbs
-```
-
-Conventions, from the Ruby Spins gems that adopted RBS:
-
-- Write the signature from the code, and change both together. Keep the run-time checks in the code: a signed build still passes nil and values whose type is known only at run time.
-- In Spinel, `untyped` (and a union such as `:a | :b`) pins a slot to a boxed value. An interface (`_Database`) or a generic method (`[T]`) is left to Spinel's own inference. Describe a dependency without signatures by an interface of the methods you call.
-- Where `--strict-rbs` refuses a value that comes out of an untyped source (a database row, a header), convert it at the source (`.to_i`) when the value stays the same, or declare the slot `untyped`.
-- `spinel_rbs_extract sig` prints the seed each signature becomes.
-
-## Compatibility & tested revisions
-
-Report only verified combinations here. Distinguish upstream `matz/spinel` releases from fork builds.
-
-| Runtime | Revision / tag | OS & arch | Compiler | Verified checks |
-| --- | --- | --- | --- | --- |
-| CRuby | `4.0.10` (`a704b7cd95`) | macOS arm64 | — | Direct test, isolated gem install, `Bundler.require`, dual-order load |
-| Spinel (fork pin) | `2026.11.29+5440` (`2cee0d012074`) | macOS arm64 | Apple clang 17.0.0 | `spin test`, sibling `--path` and `--git` consumer apps |
-| Spinel (upstream release) | `2026.12.22.1` (`955e161b4b8b`) | Linux amd64, macOS arm64 | System `cc` | Configured in `.github/workflows/ci.yml` (verified in CI) |
-
-### Upstream Spinel references (pinned to `2026.12.22.1`)
-
-- [Library workflow (`docs/spin.md`)](https://github.com/matz/spinel/blob/955e161b4b8b7ddd0b366c81505caae6a6588631/docs/spin.md#starting-a-library)
-- [Limitations (`docs/limitations.md`)](https://github.com/matz/spinel/blob/955e161b4b8b7ddd0b366c81505caae6a6588631/docs/limitations.md)
-- [`require` resolution (`docs/require.md`)](https://github.com/matz/spinel/blob/955e161b4b8b7ddd0b366c81505caae6a6588631/docs/require.md)
-- [Upstream contribution guidance (`CONTRIBUTING.md`)](https://github.com/matz/spinel/blob/955e161b4b8b7ddd0b366c81505caae6a6588631/CONTRIBUTING.md)
-
-### Known gaps
-
-- `spin` resolves package root requires relative to the package root, while RubyGems/Bundler resolves from `lib/`. Keeping the thin root and `lib/` forwarding files bridges both worlds with one implementation.
-- Dynamic `require` expressions and runtime `$LOAD_PATH` mutations are unsupported under Spinel AOT (`--strict-require` / `spin build`); keep every `require` literal.
-- Publishing to `spin-index` stays manual.
-
-## Releasing
-
-Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`: it pushes the gem to RubyGems and creates the GitHub release from `CHANGELOG.md`, so the two never drift.
-
-Before the first release:
-
-1. Add a [pending trusted publisher](https://rubygems.org/profile/oidc/pending_trusted_publishers) for the gem: this repository, workflow `release.yml`, no environment.
-2. Set the repository variable `RUBYGEMS_OWNER` to the account ID that page shows: `gh variable set RUBYGEMS_OWNER --body ID`. RubyGems refuses to create a gem without it.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+MIT licensed.

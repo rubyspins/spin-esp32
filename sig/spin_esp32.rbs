@@ -2,6 +2,9 @@
 module SpinEsp32
   VERSION: String
 
+  # How many times this file has run: 1, whichever way the gem was required.
+  def self.init_count: () -> Integer
+
   # Free bytes of heap, internal RAM and PSRAM together.
   def self.free_heap: () -> Integer
 

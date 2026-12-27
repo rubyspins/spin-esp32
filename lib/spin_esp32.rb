@@ -34,6 +34,11 @@ end
 module SpinEsp32
   VERSION = "0.1.0"
 
+  @init_count = (@init_count || 0) + 1
+
+  # How many times this file has run: 1, whichever way the gem was required.
+  def self.init_count = @init_count
+
   # Free bytes of heap, internal RAM and PSRAM together.
   def self.free_heap = Native.spin_esp32_free_heap
 

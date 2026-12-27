@@ -1,4 +1,5 @@
 version=0.1.0
+init_count=1
 free_heap=0
 collections=0
 longest_collection_us=0
