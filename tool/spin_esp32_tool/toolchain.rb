@@ -8,11 +8,12 @@ module SpinEsp32Tool
   class Toolchain
     CORE = "3.3.10"
     CHIP = "esp32s3"
+    ARDUINO = %w[~/Library/Arduino15 ~/.arduino15].freeze # macOS, Linux
 
     attr_reader :spinel_root
 
     def initialize(spinel: ENV["SPINEL_ROOT"], arduino: ENV["ARDUINO_DATA"])
-      @arduino = arduino || File.expand_path("~/Library/Arduino15")
+      @arduino = arduino || installed_arduino
       @spinel_root = File.expand_path(spinel || root_on_path)
       check(File.join(@spinel_root, "lib/newlib/sp_newlib.c"), "Spinel checkout: set SPINEL_ROOT")
       check(sdk, "Arduino core: arduino-cli core install esp32:esp32@#{CORE}")
@@ -45,6 +46,11 @@ module SpinEsp32Tool
     end
 
     private
+
+    def installed_arduino
+      directories = ARDUINO.map { |path| File.expand_path(path) }
+      directories.find { |path| File.directory?(path) } || directories.first
+    end
 
     def root_on_path
       directory = ENV.fetch("PATH", "").split(File::PATH_SEPARATOR).find { |dir| File.executable?(File.join(dir, "spinel")) }
