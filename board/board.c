@@ -68,6 +68,12 @@ void __wrap_exit(int status) {
   for (;;) vTaskSuspend(NULL);
 }
 
+void spin_esp32_restart(void) {
+  puts("[spin-esp32] restart");
+  fflush(NULL);
+  esp_restart();
+}
+
 void spin_esp32_run(void) {
   char *argv[] = {"program", NULL};
   ruby_task = xTaskGetCurrentTaskHandle();

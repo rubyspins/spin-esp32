@@ -3,3 +3,9 @@ init_count=1
 free_heap=0
 collections=0
 longest_collection_us=0
+store=none 7
+kept=true true
+store=Привіт -3
+deleted=true
+a key has 1 to 15 bytes: "a key of 16 byte"
+wifi=false false true false false

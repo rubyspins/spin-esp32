@@ -51,7 +51,7 @@ module SpinEsp32Tool
       prepare
       program = compile_program(flags)
       archives = Runtime.new(@toolchain, flags, cache: @cache).archives
-      link([program, compile_board(flags), *board_objects(lines, flags), *archives])
+      link([program, *compile_board(flags), *board_objects(lines, flags), *archives])
     end
 
     private
@@ -67,7 +67,7 @@ module SpinEsp32Tool
       compile(source, [*flags, "-Dmain=spin_esp32_program"])
     end
 
-    def compile_board(flags) = compile(File.join(ROOT, "board/board.c"), flags)
+    def compile_board(flags) = Dir[File.join(ROOT, "board/*.c")].sort.map { |source| compile(source, flags) }
 
     # Spinel ships the C of a package such as json with an object for this machine. That one is compiled again.
     # What the program links with --link is for the board already.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `SpinEsp32::Store` keeps texts and numbers when the board is switched off, and `SpinEsp32.restart` starts the program again
+- `SpinEsp32::Wifi` finds networks and joins one, without waiting. Not tried on a board yet
 - `--flash-size` for boards with 8 or 16 MB of flash: a program may take 6.25 MB on the largest
 - The emulator has 8 MB of PSRAM, like the board, so programs with large buffers run there
 - `--link` takes an archive for the ESP32-S3; it was compiled as C before

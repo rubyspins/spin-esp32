@@ -47,6 +47,32 @@ SpinEsp32.longest_collection_us    # its longest pause
 
 On a computer these answer 0, so a program also runs there.
 
+### Values that stay
+
+```ruby
+store = SpinEsp32::Store.new("clock")    # names and keys have 15 bytes at most
+store.write("zone", "Asia/Tokyo")        # true, or false when the board could not keep it
+store.read("zone", "UTC")                # "UTC" when there is none
+store.write_integer("alarm", 730)
+store.read_integer("alarm", 0)
+store.delete("alarm")
+```
+
+They are in the board's flash, as Arduino's `Preferences` keeps them, so each finds what the other has written. On a computer they stay until the
+program ends. `SpinEsp32.restart` starts the program again.
+
+### Wi-Fi
+
+```ruby
+wifi = SpinEsp32::Wifi.new
+wifi.scan                      # starts a search; ask wifi.scanning? until it is over
+wifi.found                     # the names, the strongest first, or nil
+wifi.join("Home", "secret")    # tries until wifi.joined?, and again when the network is lost
+wifi.leave
+```
+
+Nothing here waits, so a screen goes on meanwhile. Don't use it together with Arduino's `WiFi`. **Not tried on a board yet**, and the emulator has no radio.
+
 ## On the board
 
 - Ruby runs on one task with a 32 KB stack. Spinel refuses `Thread`, `Mutex` and `Queue` there.
@@ -60,6 +86,7 @@ On a computer these answer 0, so a program also runs there.
 ruby tool_test/all.rb                    # the command, no compiler needed
 bin/verify                               # the library, on CRuby and Spinel
 spin-esp32 qemu examples/churn.rb        # 10,000 rounds of allocation, and the heap stays level
+spin-esp32 qemu examples/store.rb        # values that survive two restarts
 ```
 
 MIT licensed.
