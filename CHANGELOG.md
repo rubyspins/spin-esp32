@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The emulator has 8 MB of PSRAM, like the board, so programs with large buffers run there
+- `--link` takes an archive for the ESP32-S3; it was compiled as C before
+
 ## 0.1.1 (2026-12-27)
 
 - Works with current Spinel from [rubyspins/spinel](https://github.com/rubyspins/spinel), from commit `57bee475a0` on, as well as with the release `2026.12.22.1`

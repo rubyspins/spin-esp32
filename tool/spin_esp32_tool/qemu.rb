@@ -7,6 +7,7 @@ module SpinEsp32Tool
   # Runs a firmware image in Espressif's QEMU, which has an ESP32-S3; the usual QEMU has none.
   class Qemu
     FLASH_BYTES = 16 * 1024 * 1024 # the emulated flash is only found at this size
+    PSRAM = %w[-m 8M -global driver=ssi_psram,property=is_octal,value=true].freeze # OPI, as on the board
 
     def initialize(binary: ENV["SPIN_ESP32_QEMU"])
       @binary = binary || "qemu-system-xtensa"
@@ -34,7 +35,7 @@ module SpinEsp32Tool
     end
 
     def command(flash)
-      [@binary, "-nographic", "-machine", "esp32s3", "-m", "8M", "-drive", "file=#{flash},if=mtd,format=raw"]
+      [@binary, "-nographic", "-machine", "esp32s3", *PSRAM, "-drive", "file=#{flash},if=mtd,format=raw"]
     end
 
     def pad(image)
