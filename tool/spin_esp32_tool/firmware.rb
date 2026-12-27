@@ -14,8 +14,8 @@ module SpinEsp32Tool
       board: { menu: "PSRAM=opi", memory: "qio_opi" },
       qemu: { menu: "PSRAM=disabled,FlashMode=dio", memory: "dio_qspi" },
     }.freeze
-    # `exit` would restart the board. The collector is wrapped to time its pauses.
-    LINK_FLAGS = "-u __wrap_longjmp -Wl,--wrap=exit -Wl,--wrap=sp_gc_collect"
+    # `exit` would restart the board. The collector is wrapped to time its pauses, and poll to answer for the console.
+    LINK_FLAGS = "-u __wrap_longjmp -Wl,--wrap=exit -Wl,--wrap=sp_gc_collect -Wl,--wrap=poll"
 
     attr_reader :directory
 

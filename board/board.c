@@ -2,6 +2,7 @@
 #include <errno.h>
 #include <time.h>
 #include <unistd.h>
+#include <poll.h>
 #include <stdio.h>
 #include <stdint.h>
 #include "esp_heap_caps.h"
@@ -13,6 +14,7 @@
 int spin_esp32_program(int argc, char **argv);
 void __real_exit(int status) __attribute__((noreturn));
 void __real_sp_gc_collect(void);
+int __real_poll(struct pollfd *files, nfds_t count, int timeout);
 
 static TaskHandle_t ruby_task;
 static uint32_t collections, longest_us;
@@ -59,6 +61,14 @@ void spin_esp32_run(void) {
   heap_caps_register_failed_alloc_callback(allocation_failed);
   puts("[spin-esp32] start");
   finish(spin_esp32_program(1, argv));
+}
+
+/* The console always takes output, but ESP-IDF never says so. Ruby asks before each write to stderr. */
+int __wrap_poll(struct pollfd *files, nfds_t count, int timeout) {
+  int console = count == 1 && (files->fd == fileno(stdout) || files->fd == fileno(stderr));
+  if (!console || !(files->events & POLLOUT)) return __real_poll(files, count, timeout);
+  files->revents = POLLOUT;
+  return 1;
 }
 
 /* ESP-IDF has usleep, which lets other tasks run, and no nanosleep. */
