@@ -27,7 +27,15 @@ spin-esp32 monitor                    # the board's console
 Options after `--` go to Spinel; `--link FILE` adds an object or an archive that is compiled for the ESP32-S3. Everything is built in `build/esp32` of the current directory; the first build also
 compiles Spinel's runtime, which is kept there.
 
-`flash` builds for a board with OPI PSRAM and the 3 MB "huge app" partition.
+The board needs OPI PSRAM. Say how much flash it has, or 4 MB is assumed: `spin-esp32 flash --flash-size 16 app.rb`.
+
+| Flash | Room for a program |
+| --- | --- |
+| 4 MB | 3 MB |
+| 8 MB | 3.2 MB, twice |
+| 16 MB | 6.25 MB, twice |
+
+The second place is for updates over the air, which the gem does not do yet.
 
 ```ruby
 require "spin_esp32"

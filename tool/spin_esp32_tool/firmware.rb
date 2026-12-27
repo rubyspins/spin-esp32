@@ -14,24 +14,31 @@ module SpinEsp32Tool
       board: { menu: "PSRAM=opi", memory: "qio_opi" },
       qemu: { menu: "PSRAM=opi,FlashMode=dio", memory: "dio_opi" },
     }.freeze
+    # How the core divides a flash of so many megabytes. From 8 MB on there are two places for a program, for updates over the air.
+    FLASH = {
+      4 => { partitions: "huge_app", bytes: 0x300000 },
+      8 => { partitions: "default_8MB", bytes: 0x330000 },
+      16 => { partitions: "default_16MB", bytes: 0x640000 },
+    }.freeze
     # `exit` would restart the board. The collector is wrapped to time its pauses, and poll to answer for the console.
     LINK_FLAGS = "-u __wrap_longjmp -Wl,--wrap=exit -Wl,--wrap=sp_gc_collect -Wl,--wrap=poll"
 
     attr_reader :directory
 
-    def initialize(toolchain, program, profile:, build: File.expand_path("build/esp32"), options: [])
+    def initialize(toolchain, program, profile:, flash: 4, build: File.expand_path("build/esp32"), options: [])
       @toolchain = toolchain
       @program = File.expand_path(program)
       raise Error, "No such program: #{program}" unless File.file?(@program)
 
       @profile = PROFILES.fetch(profile)
+      @flash = flash
       @cache = build
       @options = ["-I", LIBRARY, *options]
       @name = File.basename(program, ".rb").gsub(/[^A-Za-z0-9_]/, "_")
       @directory = File.join(build, profile.to_s, @name)
     end
 
-    def fqbn = "esp32:esp32:#{Toolchain::CHIP}:PartitionScheme=huge_app,#{@profile[:menu]}"
+    def fqbn = "esp32:esp32:#{Toolchain::CHIP}:FlashSize=#{@flash}M,#{@profile[:menu]}"
     def sketch = File.join(@directory, @name)
     def output = File.join(@directory, "out")
     def image = File.join(output, "#{@name}.ino.merged.bin")
@@ -77,8 +84,11 @@ module SpinEsp32Tool
       object
     end
 
+    # The core's menu has no 16 MB flash with more than 3 MB for a program, so its table is named here.
     def link(files)
       Shell.run("arduino-cli", "compile", "--fqbn", fqbn, "--output-dir", output,
+                "--build-property", "build.partitions=#{FLASH.fetch(@flash)[:partitions]}",
+                "--build-property", "upload.maximum_size=#{FLASH.fetch(@flash)[:bytes]}",
                 "--build-property", "build.extra_libs=#{files.map { |file| %("#{file}") }.join(" ")}",
                 "--build-property", "compiler.c.elf.extra_flags=#{LINK_FLAGS}", sketch)
     end

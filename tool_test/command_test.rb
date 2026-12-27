@@ -23,4 +23,10 @@ class CommandTest < Minitest::Test
     assert_equal 1, status
     assert_match(/--fast/, text)
   end
+
+  def test_refuses_a_flash_size_without_a_partition_table
+    status, text = run_command("build", "--flash-size", "5", "app.rb")
+    assert_equal 1, status
+    assert_match(/--flash-size 5/, text)
+  end
 end

@@ -23,6 +23,7 @@ module SpinEsp32Tool
       @out = out
       @err = err
       @timeout = 60
+      @flash = 4
     end
 
     # Answers the exit status.
@@ -68,6 +69,7 @@ module SpinEsp32Tool
     def parser
       OptionParser.new(USAGE) do |options|
         options.on("-p", "--port PORT", "the board's serial port") { |value| @port = value }
+        options.on("-f", "--flash-size MB", Integer, Firmware::FLASH.keys, "the board's flash: #{Firmware::FLASH.keys.join(", ")} (#{@flash})") { |value| @flash = value }
         options.on("-t", "--timeout SECONDS", Integer, "how long the emulator may run (#{@timeout})") { |value| @timeout = value }
       end
     end
@@ -78,7 +80,7 @@ module SpinEsp32Tool
     end
 
     def firmware(program, profile)
-      Firmware.new(Toolchain.new, program, profile: profile, options: @spinel_options)
+      Firmware.new(Toolchain.new, program, profile: profile, flash: @flash, options: @spinel_options)
     end
 
     def report(target) = @err.puts(target.build.lines.grep(/\A(Sketch|Global variables) use/))
