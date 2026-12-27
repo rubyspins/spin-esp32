@@ -13,4 +13,43 @@ module SpinEsp32
 
   # The longest time, in microseconds, one collection stopped the program.
   def self.longest_collection_us: () -> Integer
+
+  # Starts the program again from the beginning. Off the board it ends.
+  def self.restart: () -> void
+
+  # Texts and numbers that stay when the board is switched off. Off the board they stay until the program ends.
+  class Store
+    LONGEST: Integer
+
+    @name: String
+    @there: bool
+    @texts: Hash[String, String]
+    @numbers: Hash[String, Integer]
+
+    # name: programs with the same name share their values. At most 15 bytes, like each key.
+    def initialize: (String name) -> void
+    def read: (String key, ?String otherwise) -> String
+
+    # At most 3999 bytes, and no NUL. False when the board could not keep it.
+    def write: (String key, String text) -> bool
+    def read_integer: (String key, ?Integer otherwise) -> Integer
+    def write_integer: (String key, Integer number) -> bool
+    def delete: (String key) -> bool
+    private def checked: (String) -> String
+  end
+
+  # The board's Wi-Fi. Nothing here waits. Off the board every start answers false.
+  class Wifi
+    # Starts a search for networks.
+    def scan: () -> bool
+    def scanning?: () -> bool
+
+    # The names a search has found, the strongest first, or nil when it failed.
+    def found: () -> Array[String]?
+
+    # Tries this network until it is there or `leave` is called. password: "" for an open network.
+    def join: (String name, ?String password) -> bool
+    def joined?: () -> bool
+    def leave: () -> void
+  end
 end

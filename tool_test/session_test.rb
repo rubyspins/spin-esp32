@@ -16,6 +16,12 @@ class SessionTest < Minitest::Test
     assert_equal({ "collections" => 12, "longest_us" => 450 }, result.stats)
   end
 
+  def test_goes_on_after_a_restart
+    result = session("[spin-esp32] start", "one", "[spin-esp32] restart", "ESP-ROM:esp32s3", "[spin-esp32] start", "two")
+
+    assert_equal %w[one two], result.output
+  end
+
   def test_is_not_finished_while_the_program_runs
     refute_predicate session("[spin-esp32] start", "hello"), :finished?
   end
