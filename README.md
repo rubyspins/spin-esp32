@@ -8,9 +8,10 @@ I2C, displays or Wi-Fi.
 
 ## Set up
 
-- Ruby 3.2 or later, and a built checkout of Spinel `2026.12.22.1`: set `SPINEL_ROOT` to it, or have its `spinel` on `PATH`.
-  Later commits do not build here yet: `lib/sp_net.c` needs `SCM_RIGHTS`, which ESP-IDF does not have.
-- `arduino-cli core install esp32:esp32@3.3.10`. The core is looked for in `~/Library/Arduino15`; set `ARDUINO_DATA` if it is elsewhere.
+- Ruby 3.2 or later, and `gem install spin-esp32`.
+- A built checkout of Spinel `2026.12.22.1`: set `SPINEL_ROOT` to it, or have its `spinel` on `PATH`.
+  Later commits do not build for the board yet: `lib/sp_net.c` needs `SCM_RIGHTS`, which ESP-IDF does not have.
+- `arduino-cli core install esp32:esp32@3.3.10`. The core is looked for in `~/Library/Arduino15` and `~/.arduino15`; set `ARDUINO_DATA` if it is elsewhere.
 - For the emulator, `qemu-system-xtensa` from [Espressif's QEMU](https://github.com/espressif/qemu/releases): set `SPIN_ESP32_QEMU` to it.
 
 ## Use
@@ -22,7 +23,8 @@ spin-esp32 flash examples/hello.rb    # build, and write it to the board
 spin-esp32 monitor                    # the board's console
 ```
 
-Options after `--` go to Spinel. The first build also compiles Spinel's runtime, which is kept in `build/esp32`.
+Options after `--` go to Spinel. Everything is built in `build/esp32` of the current directory; the first build also
+compiles Spinel's runtime, which is kept there.
 
 `flash` builds for a board with OPI PSRAM and the 3 MB "huge app" partition.
 
