@@ -15,6 +15,14 @@ module SpinEsp32Tool
       raise Error, "#{command.first(4).join(" ")} ... failed:\n#{output.lines.last(40).join}"
     end
 
+    # Like run, but answers only the standard output: warnings are not a part of it.
+    def read(*command)
+      output, errors, status = Open3.capture3(*command)
+      return output if status.success?
+
+      raise Error, "#{command.first(4).join(" ")} ... failed:\n#{(output + errors).lines.last(40).join}"
+    end
+
     # Runs the block for each item, a few at a time.
     def parallel(items, workers: 6)
       queue = Queue.new

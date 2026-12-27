@@ -32,7 +32,7 @@ module SpinEsp32Tool
     end
 
     def build_lines(program, options)
-      BuildLines.parse(Shell.run(spinel, "--cc=#{gcc}", *options, program, "--print-build"))
+      BuildLines.parse(Shell.read(spinel, "--cc=#{gcc}", *options, program, "--print-build"))
     end
 
     # The flags of the Arduino core. Spinel's own headers go in front of the SDK's.
