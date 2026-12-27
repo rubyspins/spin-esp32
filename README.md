@@ -9,8 +9,9 @@ I2C, displays or Wi-Fi.
 ## Set up
 
 - Ruby 3.2 or later, and `gem install spin-esp32`.
-- A built checkout of Spinel `2026.12.22.1`: set `SPINEL_ROOT` to it, or have its `spinel` on `PATH`.
-  Later commits do not build for the board yet: `lib/sp_net.c` needs `SCM_RIGHTS`, which ESP-IDF does not have.
+- A built checkout of Spinel: the release `2026.12.22.1`, or [our fork](https://github.com/rubyspins/spinel) from commit `57bee475a0` on.
+  Set `SPINEL_ROOT` to it, or have its `spinel` on `PATH`. matz/spinel after that release does not build for the board yet:
+  its `lib/sp_net.c` needs `SCM_RIGHTS`, which ESP-IDF does not have.
 - `arduino-cli core install esp32:esp32@3.3.10`. The core is looked for in `~/Library/Arduino15` and `~/.arduino15`; set `ARDUINO_DATA` if it is elsewhere.
 - For the emulator, `qemu-system-xtensa` from [Espressif's QEMU](https://github.com/espressif/qemu/releases): set `SPIN_ESP32_QEMU` to it.
 
