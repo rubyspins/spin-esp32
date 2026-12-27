@@ -24,7 +24,7 @@ spin-esp32 flash examples/hello.rb    # build, and write it to the board
 spin-esp32 monitor                    # the board's console
 ```
 
-Options after `--` go to Spinel. Everything is built in `build/esp32` of the current directory; the first build also
+Options after `--` go to Spinel; `--link FILE` adds an object or an archive that is compiled for the ESP32-S3. Everything is built in `build/esp32` of the current directory; the first build also
 compiles Spinel's runtime, which is kept there.
 
 `flash` builds for a board with OPI PSRAM and the 3 MB "huge app" partition.
@@ -44,7 +44,7 @@ On a computer these answer 0, so a program also runs there.
 - Ruby runs on one task with a 32 KB stack. Spinel refuses `Thread`, `Mutex` and `Queue` there.
 - `Integer` is 32 bits before it becomes a Bignum.
 - When the program ends, the firmware prints the exit status and the heap and collector figures, and stays idle.
-- The emulator has no PSRAM, and its clock follows the computer's: don't read pause times from it.
+- The emulator has 8 MB of PSRAM too. Its clock follows the computer's: don't read pause times from it.
 
 ## Test
 

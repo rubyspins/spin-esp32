@@ -9,10 +9,10 @@ module SpinEsp32Tool
   class Firmware
     ROOT = File.expand_path("../..", __dir__)
     LIBRARY = File.join(ROOT, "lib")
-    # The emulator has no OPI PSRAM and does not start from QIO flash.
+    # The emulator does not start from QIO flash.
     PROFILES = {
       board: { menu: "PSRAM=opi", memory: "qio_opi" },
-      qemu: { menu: "PSRAM=disabled,FlashMode=dio", memory: "dio_qspi" },
+      qemu: { menu: "PSRAM=opi,FlashMode=dio", memory: "dio_opi" },
     }.freeze
     # `exit` would restart the board. The collector is wrapped to time its pauses, and poll to answer for the console.
     LINK_FLAGS = "-u __wrap_longjmp -Wl,--wrap=exit -Wl,--wrap=sp_gc_collect -Wl,--wrap=poll"
@@ -63,10 +63,11 @@ module SpinEsp32Tool
     def compile_board(flags) = compile(File.join(ROOT, "board/board.c"), flags)
 
     # Spinel ships the C of a package such as json with an object for this machine. That one is compiled again.
+    # What the program links with --link is for the board already.
     def board_objects(lines, flags)
       lines.objects.map do |object|
         source = object.sub(/\.o\z/, ".c")
-        File.file?(source) ? compile(source, flags) : object
+        source != object && File.file?(source) ? compile(source, flags) : object
       end
     end
 
