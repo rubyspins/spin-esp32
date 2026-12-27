@@ -220,15 +220,8 @@ def consumer_script(require_spelling, const_name)
   <<~RUBY
     require "#{require_spelling}"
     puts "version=\#{#{const_name}::VERSION}"
-    puts "ascii=\#{#{const_name}.label("ruby")}"
-    puts "unicode=\#{#{const_name}.label("ルビー ruby")}"
-    puts "tags=\#{#{const_name}.join_tags(["ruby", "", "ルビー", nil, "native"])}"
-    begin
-      #{const_name}.label("   ")
-      puts "blank_error=missed"
-    rescue ArgumentError => e
-      puts "blank_error=\#{e.message}"
-    end
+    puts "free_heap=\#{#{const_name}.free_heap}"
+    puts "collections=\#{#{const_name}.collections}"
   RUBY
 end
 

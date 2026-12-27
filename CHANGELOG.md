@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0 (2026-12-27)
+
+First version. The examples run in the emulator; no real board has been tried yet.
+
+- `spin-esp32 build`, `flash`, `qemu` and `monitor` for the ESP32-S3, with the packages of Spinel that have C code, such as `json`
+- `SpinEsp32.free_heap`, `.collections` and `.longest_collection_us`
+- `sleep` and `warn` work, and an allocation that fails is reported with its size
+- The collector runs earlier when little memory is free, so that ESP-IDF keeps some for itself
+- The examples `hello.rb`, `churn.rb`, `json.rb`, `sleep.rb` and `errors.rb`
