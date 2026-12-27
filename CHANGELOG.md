@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (2026-12-27)
+
+- Works with current Spinel from [rubyspins/spinel](https://github.com/rubyspins/spinel), from commit `57bee475a0` on, as well as with the release `2026.12.22.1`
+
 ## 0.1.0 (2026-12-27)
 
 First version. The examples run in the emulator; no real board has been tried yet.
