@@ -40,7 +40,7 @@ end
 
 # The board under a Ruby program.
 module SpinEsp32
-  VERSION = "0.2.0"
+  VERSION = "0.2.1"
 
   @init_count = (@init_count || 0) + 1
 
