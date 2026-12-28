@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Shows the networks around. Needs a board: the emulator has no radio.
+# Shows the networks around. The emulator has one, called "Emulator".
 require "spin_esp32"
 
 wifi = SpinEsp32::Wifi.new

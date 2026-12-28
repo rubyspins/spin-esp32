@@ -2,6 +2,7 @@
 
 require_relative "spin_esp32/store"
 require_relative "spin_esp32/wifi"
+require_relative "spin_esp32/http"
 
 if RUBY_ENGINE == "spinel"
   module SpinEsp32

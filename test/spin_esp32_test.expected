@@ -9,3 +9,5 @@ store=Привіт -3
 deleted=true
 a key has 1 to 15 bytes: "a key of 16 byte"
 wifi=false false true false false
+http=false false
+http=false 0 "" no board

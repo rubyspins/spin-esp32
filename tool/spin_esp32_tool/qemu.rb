@@ -8,6 +8,7 @@ module SpinEsp32Tool
   class Qemu
     FLASH_BYTES = 16 * 1024 * 1024 # the emulated flash is only found at this size
     PSRAM = %w[-m 8M -global driver=ssi_psram,property=is_octal,value=true].freeze # OPI, as on the board
+    NETWORK = %w[-nic user,model=open_eth].freeze # as board/emulator/wifi.c expects it
 
     def initialize(binary: ENV["SPIN_ESP32_QEMU"])
       @binary = binary || "qemu-system-xtensa"
@@ -35,7 +36,7 @@ module SpinEsp32Tool
     end
 
     def command(flash)
-      [@binary, "-nographic", "-machine", "esp32s3", *PSRAM, "-drive", "file=#{flash},if=mtd,format=raw"]
+      [@binary, "-nographic", "-machine", "esp32s3", *PSRAM, *NETWORK, "-drive", "file=#{flash},if=mtd,format=raw"]
     end
 
     def pad(image)

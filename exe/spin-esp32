@@ -3,4 +3,5 @@
 
 require_relative "../tool/spin_esp32_tool/command"
 
+$stdout.sync = true # each line of the board as it comes, also into a pipe
 exit SpinEsp32Tool::Command.new.run(ARGV)
