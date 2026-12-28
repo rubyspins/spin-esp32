@@ -89,7 +89,7 @@ http.problem                   # why there is no answer, or ""
 
 The body of a request is the fourth argument. The board has one request at a time and gives up after 10 seconds of silence. It follows no redirect,
 and keeps the connection when the same `GET` comes again. Certificates are checked against those of Mozilla, but not their dates, as Arduino's
-ESP-IDF is built without that. A real page has been read in the emulator only.
+ESP-IDF is built without that. On a real board it has read a page, and refused servers with an expired or a self-signed certificate.
 
 ## On the board
 
