@@ -1,15 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-28)
 
 - `SpinEsp32::Store` keeps texts and numbers when the board is switched off, and `SpinEsp32.restart` starts the program again
-- `SpinEsp32::Wifi` finds networks and joins one, without waiting. Not tried on a board yet
-- `SpinEsp32::Http` asks servers over HTTPS or HTTP, without waiting. Tried in the emulator only
+- `SpinEsp32::Wifi` finds networks and joins one, without waiting
+- `SpinEsp32::Http` asks servers over HTTPS or HTTP, without waiting. A real page has been read in the emulator only
 - The emulator has a network called `Emulator`, with this computer and the internet behind it
 - Ruby's memory is in the PSRAM. Small objects filled the internal memory before, and left none for Wi-Fi, TLS and tasks
 - `spin-esp32 qemu` passes each line on as it comes, also into a pipe
 - `--flash-size` for boards with 8 or 16 MB of flash: a program may take 6.25 MB on the largest
 - The emulator has 8 MB of PSRAM, like the board, so programs with large buffers run there
+- `--speed` for cables that do not manage 921600 baud
 - `--link` takes an archive for the ESP32-S3; it was compiled as C before
 
 ## 0.1.1 (2026-12-27)

@@ -10,7 +10,7 @@
 
 enum { QUIET, SEARCHING, SEARCHED, FAILED };
 
-static volatile int search, joined, wanted;
+static volatile int running, search, joined, wanted;
 static wifi_ap_record_t records[MOST];
 
 static int done(const char *what, esp_err_t error) {
@@ -20,7 +20,7 @@ static int done(const char *what, esp_err_t error) {
 }
 
 static void join_again(void) {
-  if (wanted && !joined && search != SEARCHING) esp_wifi_connect();
+  if (running && wanted && !joined && search != SEARCHING) esp_wifi_connect();
 }
 
 /* A network that is lost, or not there yet, is tried again until spin_esp32_wifi_leave. */
@@ -28,6 +28,7 @@ static void on_event(void *unused, esp_event_base_t base, int32_t event, void *d
   if (base == IP_EVENT) {
     joined = wanted;
   } else if (event == WIFI_EVENT_STA_START) {
+    running = 1;
     join_again();
   } else if (event == WIFI_EVENT_STA_DISCONNECTED) {
     joined = 0;
