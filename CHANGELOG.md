@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-28)
+
+- HTTPS is checked on a real board, not only in the emulator.
+- The code is formatted with [spin-lint](https://github.com/rubyspins/spin-lint). The gem's behavior does not change.
+
 ## 0.2.0 (2026-12-28)
 
 - `SpinEsp32::Store` keeps texts and numbers when the board is switched off, and `SpinEsp32.restart` starts the program again
