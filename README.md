@@ -3,8 +3,9 @@
 Ruby programs as firmware for the ESP32-S3. [Spinel](https://github.com/matz/spinel) compiles the Ruby to C, and the
 Arduino ESP32 core turns it into an image. There is no interpreter on the board.
 
-**Early work.** The examples run in Espressif's emulator. Nothing has run on a real board yet, and there is no API for pins,
-I2C, displays or Wi-Fi.
+**Early work.** The examples run in Espressif's emulator. On a real board, an ESP32-S3 with 16 MB of flash and 8 MB of OPI PSRAM, a
+program with a display, touch and Wi-Fi runs, and the collector's longest pause in `examples/churn.rb` was 17 ms. No other board has
+been tried, and there is no API for pins, I2C or displays.
 
 ## Set up
 
@@ -72,7 +73,7 @@ wifi.join("Home", "secret")    # tries until wifi.joined?, and again when the ne
 wifi.leave
 ```
 
-Nothing here waits, so a screen goes on meanwhile. Don't use it together with Arduino's `WiFi`. **Not tried on a board yet.** The emulator has no radio.
+Nothing here waits, so a screen goes on meanwhile. Don't use it together with Arduino's `WiFi`. The emulator has no radio.
 There the only network is `Emulator`, without a password: a cable to this computer, which is `10.0.2.2`, and to the internet.
 
 ### HTTPS
@@ -88,7 +89,7 @@ http.problem                   # why there is no answer, or ""
 
 The body of a request is the fourth argument. The board has one request at a time and gives up after 10 seconds of silence. It follows no redirect,
 and keeps the connection when the same `GET` comes again. Certificates are checked against those of Mozilla, but not their dates, as Arduino's
-ESP-IDF is built without that. Tried in the emulator only.
+ESP-IDF is built without that. A real page has been read in the emulator only.
 
 ## On the board
 
