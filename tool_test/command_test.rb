@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require_relative "helper"
 require "stringio"
 require "spin_esp32_tool/command"

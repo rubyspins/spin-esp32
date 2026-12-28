@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require_relative "helper"
 require "spin_esp32_tool/session"
 
