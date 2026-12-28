@@ -4,9 +4,7 @@ require_relative "helper"
 require "spin_esp32_tool/session"
 
 class SessionTest < Minitest::Test
-  def session(*lines)
-    SpinEsp32Tool::Session.new.tap { |session| lines.each { |line| session.read("#{line}\r\n") } }
-  end
+  def session(*lines) = SpinEsp32Tool::Session.new.tap { |session| lines.each { |line| session.read("#{line}\r\n") } }
 
   def test_keeps_only_what_the_program_printed
     result = session("ESP-ROM:esp32s3", "[spin-esp32] start", "hello", "", "[spin-esp32] exit=3 collections=12 longest_us=450")
@@ -22,9 +20,7 @@ class SessionTest < Minitest::Test
     assert_equal %w[one two], result.output
   end
 
-  def test_is_not_finished_while_the_program_runs
-    refute_predicate session("[spin-esp32] start", "hello"), :finished?
-  end
+  def test_is_not_finished_while_the_program_runs = refute_predicate session("[spin-esp32] start", "hello"), :finished?
 
   def test_a_crash_is_an_error_even_before_the_start
     ["Guru Meditation Error: Core  1 panic'ed", "abort() was called at PC 0x42"].each do |line|
@@ -32,7 +28,5 @@ class SessionTest < Minitest::Test
     end
   end
 
-  def test_survives_bytes_that_are_not_text
-    assert_equal ["\uFFFD"], session("[spin-esp32] start", "\xFF").output
-  end
+  def test_survives_bytes_that_are_not_text = assert_equal ["\uFFFD"], session("[spin-esp32] start", "\xFF").output
 end

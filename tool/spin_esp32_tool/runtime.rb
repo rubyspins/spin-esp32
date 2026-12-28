@@ -14,9 +14,7 @@ module SpinEsp32Tool
     end
 
     # The archives in link order: what the board leaves out comes last.
-    def archives
-      [build("libspinel.a", runtime_sources), build("libspinel_newlib.a", [source("newlib/sp_newlib.c")])]
-    end
+    def archives = [build("libspinel.a", runtime_sources), build("libspinel_newlib.a", [source("newlib/sp_newlib.c")])]
 
     private
 

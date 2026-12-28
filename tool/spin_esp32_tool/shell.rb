@@ -9,7 +9,7 @@ module SpinEsp32Tool
     module_function
 
     def run(*command, chdir: Dir.pwd)
-      output, status = Open3.capture2e(*command, chdir: chdir)
+      output, status = Open3.capture2e(*command, chdir:)
       return output if status.success?
 
       raise Error, "#{command.first(4).join(" ")} ... failed:\n#{output.lines.last(40).join}"

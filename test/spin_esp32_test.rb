@@ -24,5 +24,5 @@ wifi = SpinEsp32::Wifi.new
 puts "wifi=#{wifi.scan} #{wifi.scanning?} #{wifi.found.nil?} #{wifi.join("Home", "secret")} #{wifi.joined?}"
 
 http = SpinEsp32::Http.new
-puts "http=#{http.request("GET", "https://example.com/")} #{http.request("POST", "https://example.com/", {"Accept" => "text/html"}, "{}")}"
+puts "http=#{http.request("GET", "https://example.com/")} #{http.request("POST", "https://example.com/", { "Accept" => "text/html" }, "{}")}"
 puts "http=#{http.busy?} #{http.status} #{http.body.inspect} #{http.problem}"

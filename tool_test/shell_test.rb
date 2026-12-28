@@ -5,9 +5,7 @@ require_relative "helper"
 require "spin_esp32_tool/shell"
 
 class ShellTest < Minitest::Test
-  def test_reads_the_output_without_the_warnings
-    assert_equal "link a.o\n", ruby('warn "warning: slow"; puts "link a.o"')
-  end
+  def test_reads_the_output_without_the_warnings = assert_equal "link a.o\n", ruby('warn "warning: slow"; puts "link a.o"')
 
   def test_shows_the_errors_of_a_command_that_fails
     error = assert_raises(SpinEsp32Tool::Error) { ruby('warn "no such file"; exit 1') }

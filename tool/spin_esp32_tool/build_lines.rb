@@ -31,8 +31,6 @@ module SpinEsp32Tool
       end
     end
 
-    def refuse(library)
-      raise Error, "The program needs #{library}, which has no build for the board"
-    end
+    def refuse(library) = raise Error, "The program needs #{library}, which has no build for the board"
   end
 end

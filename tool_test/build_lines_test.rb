@@ -28,7 +28,5 @@ class BuildLinesTest < Minitest::Test
     assert_match(/-lsqlite3/, error.message)
   end
 
-  def test_refuses_a_line_it_does_not_know
-    assert_raises(SpinEsp32Tool::Error) { parse("framework Cocoa\n") }
-  end
+  def test_refuses_a_line_it_does_not_know = assert_raises(SpinEsp32Tool::Error) { parse("framework Cocoa\n") }
 end

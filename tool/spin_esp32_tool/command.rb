@@ -82,15 +82,11 @@ module SpinEsp32Tool
       2
     end
 
-    def firmware(program, profile)
-      Firmware.new(Toolchain.new, program, profile: profile, flash: @flash, options: @spinel_options)
-    end
+    def firmware(program, profile) = Firmware.new(Toolchain.new, program, profile:, flash: @flash, options: @spinel_options)
 
     def report(target) = @err.puts(target.build.lines.grep(/\A(Sketch|Global variables) use/))
 
-    def port
-      @port ||= Dir["/dev/cu.{usbserial,wchusbserial,usbmodem}*"].first || raise(Error, "No board found: connect it, or use --port")
-    end
+    def port = @port ||= Dir["/dev/cu.{usbserial,wchusbserial,usbmodem}*"].first || raise(Error, "No board found: connect it, or use --port")
 
     def monitor = system("arduino-cli", "monitor", "-p", port, "-c", "baudrate=#{BAUD}") ? 0 : 1
   end

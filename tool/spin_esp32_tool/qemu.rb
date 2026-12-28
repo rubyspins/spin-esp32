@@ -10,9 +10,7 @@ module SpinEsp32Tool
     PSRAM = %w[-m 8M -global driver=ssi_psram,property=is_octal,value=true].freeze # OPI, as on the board
     NETWORK = %w[-nic user,model=open_eth].freeze # as board/emulator/wifi.c expects it
 
-    def initialize(binary: ENV["SPIN_ESP32_QEMU"])
-      @binary = binary || "qemu-system-xtensa"
-    end
+    def initialize(binary: ENV["SPIN_ESP32_QEMU"]) = @binary = binary || "qemu-system-xtensa"
 
     def run(image, timeout:, &echo)
       session = Session.new(&echo)
@@ -35,9 +33,7 @@ module SpinEsp32Tool
       end
     end
 
-    def command(flash)
-      [@binary, "-nographic", "-machine", "esp32s3", *PSRAM, *NETWORK, "-drive", "file=#{flash},if=mtd,format=raw"]
-    end
+    def command(flash) = [@binary, "-nographic", "-machine", "esp32s3", *PSRAM, *NETWORK, "-drive", "file=#{flash},if=mtd,format=raw"]
 
     def pad(image)
       data = File.binread(image)
