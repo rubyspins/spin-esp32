@@ -54,9 +54,10 @@ static void finish(int status) {
   fflush(NULL);
   if (status && failed_bytes)
     printf("[spin-esp32] no memory for %u bytes, largest free block %u\n", (unsigned)failed_bytes, (unsigned)failed_block);
-  printf("[spin-esp32] exit=%d collections=%u longest_us=%u total_us=%llu heap_free=%u heap_low=%u stack_free=%u\n", status,
+  printf("[spin-esp32] exit=%d collections=%u longest_us=%u total_us=%llu heap_free=%u heap_low=%u internal_low=%u stack_free=%u\n", status,
          (unsigned)collections, (unsigned)longest_us, (unsigned long long)collecting_us,
          (unsigned)esp_get_free_heap_size(), (unsigned)esp_get_minimum_free_heap_size(),
+         (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
          (unsigned)uxTaskGetStackHighWaterMark(NULL));
   fflush(stdout);
 }
@@ -66,6 +67,27 @@ void __wrap_exit(int status) {
   if (xTaskGetCurrentTaskHandle() != ruby_task) __real_exit(status);
   finish(status);
   for (;;) vTaskSuspend(NULL);
+}
+
+/* ESP-IDF puts what is under 4 KB into the internal memory. Small as Ruby's objects are, they would fill it, and then there is
+ * none for Wi-Fi, TLS and new tasks, which can use no other. So what Ruby's task asks for comes from the PSRAM, and nothing else:
+ * the encryption reads its buffers past the processor. */
+static int for_ruby(void) { return ruby_task && !xPortInIsrContext() && xTaskGetCurrentTaskHandle() == ruby_task; }
+
+void *__real_malloc(size_t size);
+void *__real_calloc(size_t count, size_t size);
+void *__real_realloc(void *memory, size_t size);
+
+void *__wrap_malloc(size_t size) {
+  return for_ruby() ? heap_caps_malloc_prefer(size, 2, MALLOC_CAP_SPIRAM, MALLOC_CAP_DEFAULT) : __real_malloc(size);
+}
+
+void *__wrap_calloc(size_t count, size_t size) {
+  return for_ruby() ? heap_caps_calloc_prefer(count, size, 2, MALLOC_CAP_SPIRAM, MALLOC_CAP_DEFAULT) : __real_calloc(count, size);
+}
+
+void *__wrap_realloc(void *memory, size_t size) {
+  return for_ruby() ? heap_caps_realloc_prefer(memory, size, 2, MALLOC_CAP_SPIRAM, MALLOC_CAP_DEFAULT) : __real_realloc(memory, size);
 }
 
 void spin_esp32_restart(void) {

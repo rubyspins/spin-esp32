@@ -52,4 +52,18 @@ module SpinEsp32
     def joined?: () -> bool
     def leave: () -> void
   end
+
+  # HTTPS and HTTP, a request at a time. Nothing here waits. Off the board every request is refused.
+  class Http
+    # Starts a request. False when another one goes on, or when there is no memory.
+    def request: (String method, String url, ?Hash[String, String] headers, ?String body) -> bool
+    def busy?: () -> bool
+
+    # Of the last answer. 0 without one.
+    def status: () -> Integer
+    def body: () -> String
+
+    # Why there is no answer, or "".
+    def problem: () -> String
+  end
 end

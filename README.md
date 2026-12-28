@@ -71,11 +71,28 @@ wifi.join("Home", "secret")    # tries until wifi.joined?, and again when the ne
 wifi.leave
 ```
 
-Nothing here waits, so a screen goes on meanwhile. Don't use it together with Arduino's `WiFi`. **Not tried on a board yet**, and the emulator has no radio.
+Nothing here waits, so a screen goes on meanwhile. Don't use it together with Arduino's `WiFi`. **Not tried on a board yet.** The emulator has no radio.
+There the only network is `Emulator`, without a password: a cable to this computer, which is `10.0.2.2`, and to the internet.
+
+### HTTPS
+
+```ruby
+http = SpinEsp32::Http.new
+http.request("GET", "https://example.com/", {"Accept" => "text/html"})   # starts it; false when another one goes on
+http.busy?                     # go on with something else until it is false
+http.status                    # 200, or 0 without an answer
+http.body                      # 512 KB at most
+http.problem                   # why there is no answer, or ""
+```
+
+The body of a request is the fourth argument. The board has one request at a time and gives up after 10 seconds of silence. It follows no redirect,
+and keeps the connection when the same `GET` comes again. Certificates are checked against those of Mozilla, but not their dates, as Arduino's
+ESP-IDF is built without that. Tried in the emulator only.
 
 ## On the board
 
 - Ruby runs on one task with a 32 KB stack. Spinel refuses `Thread`, `Mutex` and `Queue` there.
+- Ruby's memory is in the PSRAM. The internal memory is left to Wi-Fi, TLS and tasks, which can use no other.
 - `Integer` is 32 bits before it becomes a Bignum.
 - When the program ends, the firmware prints the exit status and the heap and collector figures, and stays idle.
 - The emulator has 8 MB of PSRAM too. Its clock follows the computer's: don't read pause times from it.
@@ -87,6 +104,7 @@ ruby tool_test/all.rb                    # the command, no compiler needed
 bin/verify                               # the library, on CRuby and Spinel
 spin-esp32 qemu examples/churn.rb        # 10,000 rounds of allocation, and the heap stays level
 spin-esp32 qemu examples/store.rb        # values that survive two restarts
+spin-esp32 qemu examples/https.rb        # a page from the internet, and servers that are refused
 ```
 
 MIT licensed.

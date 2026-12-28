@@ -11,8 +11,8 @@ module SpinEsp32Tool
     LIBRARY = File.join(ROOT, "lib")
     # The emulator does not start from QIO flash.
     PROFILES = {
-      board: { menu: "PSRAM=opi", memory: "qio_opi" },
-      qemu: { menu: "PSRAM=opi,FlashMode=dio", memory: "dio_opi" },
+      board: { menu: "PSRAM=opi", memory: "qio_opi", without: "emulator/wifi.c" },
+      qemu: { menu: "PSRAM=opi,FlashMode=dio", memory: "dio_opi", without: "wifi.c" },
     }.freeze
     # How the core divides a flash of so many megabytes. From 8 MB on there are two places for a program, for updates over the air.
     FLASH = {
@@ -20,8 +20,10 @@ module SpinEsp32Tool
       8 => { partitions: "default_8MB", bytes: 0x330000 },
       16 => { partitions: "default_16MB", bytes: 0x640000 },
     }.freeze
-    # `exit` would restart the board. The collector is wrapped to time its pauses, and poll to answer for the console.
-    LINK_FLAGS = "-u __wrap_longjmp -Wl,--wrap=exit -Wl,--wrap=sp_gc_collect -Wl,--wrap=poll"
+    # `exit` would restart the board. The collector is wrapped to time its pauses, poll to answer for the console, and
+    # malloc to put what is Ruby's into the PSRAM.
+    LINK_FLAGS = "-u __wrap_longjmp -Wl,--wrap=exit -Wl,--wrap=sp_gc_collect -Wl,--wrap=poll " \
+                 "-Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc"
 
     attr_reader :directory
 
@@ -67,7 +69,11 @@ module SpinEsp32Tool
       compile(source, [*flags, "-Dmain=spin_esp32_program"])
     end
 
-    def compile_board(flags) = Dir[File.join(ROOT, "board/*.c")].sort.map { |source| compile(source, flags) }
+    # The emulator has another kind of network.
+    def compile_board(flags)
+      sources = Dir["**/*.c", base: File.join(ROOT, "board")].sort - [@profile[:without]]
+      sources.map { |source| compile(File.join(ROOT, "board", source), flags) }
+    end
 
     # Spinel ships the C of a package such as json with an object for this machine. That one is compiled again.
     # What the program links with --link is for the board already.
