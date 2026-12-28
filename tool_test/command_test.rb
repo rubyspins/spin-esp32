@@ -29,4 +29,10 @@ class CommandTest < Minitest::Test
     assert_equal 1, status
     assert_match(/--flash-size 5/, text)
   end
+
+  def test_refuses_a_speed_that_the_core_does_not_have
+    status, text = run_command("flash", "--speed", "9600", "app.rb")
+    assert_equal 1, status
+    assert_match(/--speed 9600/, text)
+  end
 end

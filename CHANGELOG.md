@@ -10,6 +10,7 @@
 - `spin-esp32 qemu` passes each line on as it comes, also into a pipe
 - `--flash-size` for boards with 8 or 16 MB of flash: a program may take 6.25 MB on the largest
 - The emulator has 8 MB of PSRAM, like the board, so programs with large buffers run there
+- `--speed` for cables that do not manage 921600 baud
 - `--link` takes an archive for the ESP32-S3; it was compiled as C before
 
 ## 0.1.1 (2026-12-27)

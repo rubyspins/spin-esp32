@@ -18,12 +18,14 @@ module SpinEsp32Tool
     TEXT
     COMMANDS = %w[build flash qemu monitor].freeze
     BAUD = 115_200
+    SPEEDS = [115_200, 230_400, 460_800, 921_600].freeze # those of the core
 
     def initialize(out: $stdout, err: $stderr)
       @out = out
       @err = err
       @timeout = 60
       @flash = 4
+      @speed = SPEEDS.last
     end
 
     # Answers the exit status.
@@ -47,7 +49,7 @@ module SpinEsp32Tool
     def flash(program)
       target = firmware(program, :board)
       report(target)
-      @err.puts Shell.run("arduino-cli", "upload", "--fqbn", target.fqbn, "-p", port, "--input-dir", target.output)
+      @err.puts Shell.run("arduino-cli", "upload", "--fqbn", "#{target.fqbn},UploadSpeed=#{@speed}", "-p", port, "--input-dir", target.output)
       0
     end
 
@@ -70,6 +72,7 @@ module SpinEsp32Tool
       OptionParser.new(USAGE) do |options|
         options.on("-p", "--port PORT", "the board's serial port") { |value| @port = value }
         options.on("-f", "--flash-size MB", Integer, Firmware::FLASH.keys, "the board's flash: #{Firmware::FLASH.keys.join(", ")} (#{@flash})") { |value| @flash = value }
+        options.on("-s", "--speed BAUD", Integer, SPEEDS, "how fast to flash: #{SPEEDS.join(", ")} (#{@speed})") { |value| @speed = value }
         options.on("-t", "--timeout SECONDS", Integer, "how long the emulator may run (#{@timeout})") { |value| @timeout = value }
       end
     end

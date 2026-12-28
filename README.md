@@ -28,6 +28,7 @@ Options after `--` go to Spinel; `--link FILE` adds an object or an archive that
 compiles Spinel's runtime, which is kept there.
 
 The board needs OPI PSRAM. Say how much flash it has, or 4 MB is assumed: `spin-esp32 flash --flash-size 16 app.rb`.
+When flashing fails with noise on the line, take a lower speed: `--speed 230400`.
 
 | Flash | Room for a program |
 | --- | --- |
