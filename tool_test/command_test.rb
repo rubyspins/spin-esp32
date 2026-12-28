@@ -7,7 +7,7 @@ require "spin_esp32_tool/command"
 class CommandTest < Minitest::Test
   def run_command(*arguments)
     err = StringIO.new
-    [SpinEsp32Tool::Command.new(out: StringIO.new, err: err).run(arguments), err.string]
+    [SpinEsp32Tool::Command.new(out: StringIO.new, err:).run(arguments), err.string]
   end
 
   def test_shows_its_usage_without_a_command_or_program

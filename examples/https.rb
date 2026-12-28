@@ -11,7 +11,7 @@ abort "No network" unless wifi.joined?
 
 http = SpinEsp32::Http.new
 2.times do
-  http.request("GET", "https://example.com/", {"Accept" => "text/html"})
+  http.request("GET", "https://example.com/", { "Accept" => "text/html" })
   waits = 0
   while http.busy?
     sleep 0.01

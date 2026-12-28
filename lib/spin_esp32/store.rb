@@ -51,8 +51,8 @@ module SpinEsp32
     def initialize(name)
       @name = checked(name)
       @there = StoreNative.spin_esp32_store_there
-      @texts = {"" => ""}
-      @numbers = {"" => 0}
+      @texts = { "" => "" }
+      @numbers = { "" => 0 }
     end
 
     def read(key, otherwise = "")

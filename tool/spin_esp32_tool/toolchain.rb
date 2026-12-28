@@ -31,9 +31,7 @@ module SpinEsp32Tool
       found || raise(Error, "No esptool in the Arduino core")
     end
 
-    def build_lines(program, options)
-      BuildLines.parse(Shell.read(spinel, "--cc=#{gcc}", *options, program, "--print-build"))
-    end
+    def build_lines(program, options) = BuildLines.parse(Shell.read(spinel, "--cc=#{gcc}", *options, program, "--print-build"))
 
     # The flags of the Arduino core. Spinel's own headers go in front of the SDK's.
     def compile_flags(lines, memory:)

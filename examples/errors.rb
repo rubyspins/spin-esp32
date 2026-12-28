@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 warn "to stderr"
-$stderr.puts "and again"
+warn "and again"
 puts "to stdout"

@@ -12,13 +12,13 @@ module SpinEsp32Tool
     # The emulator does not start from QIO flash.
     PROFILES = {
       board: { menu: "PSRAM=opi", memory: "qio_opi", without: "emulator/wifi.c" },
-      qemu: { menu: "PSRAM=opi,FlashMode=dio", memory: "dio_opi", without: "wifi.c" },
+      qemu: { menu: "PSRAM=opi,FlashMode=dio", memory: "dio_opi", without: "wifi.c" }
     }.freeze
     # How the core divides a flash of so many megabytes. From 8 MB on there are two places for a program, for updates over the air.
     FLASH = {
       4 => { partitions: "huge_app", bytes: 0x300000 },
       8 => { partitions: "default_8MB", bytes: 0x330000 },
-      16 => { partitions: "default_16MB", bytes: 0x640000 },
+      16 => { partitions: "default_16MB", bytes: 0x640000 }
     }.freeze
     # `exit` would restart the board. The collector is wrapped to time its pauses, poll to answer for the console, and
     # malloc to put what is Ruby's into the PSRAM.
@@ -93,10 +93,10 @@ module SpinEsp32Tool
     # The core's menu has no 16 MB flash with more than 3 MB for a program, so its table is named here.
     def link(files)
       Shell.run("arduino-cli", "compile", "--fqbn", fqbn, "--output-dir", output,
-                "--build-property", "build.partitions=#{FLASH.fetch(@flash)[:partitions]}",
-                "--build-property", "upload.maximum_size=#{FLASH.fetch(@flash)[:bytes]}",
-                "--build-property", "build.extra_libs=#{files.map { |file| %("#{file}") }.join(" ")}",
-                "--build-property", "compiler.c.elf.extra_flags=#{LINK_FLAGS}", sketch)
+        "--build-property", "build.partitions=#{FLASH.fetch(@flash)[:partitions]}",
+        "--build-property", "upload.maximum_size=#{FLASH.fetch(@flash)[:bytes]}",
+        "--build-property", "build.extra_libs=#{files.map { |file| %("#{file}") }.join(" ")}",
+        "--build-property", "compiler.c.elf.extra_flags=#{LINK_FLAGS}", sketch)
     end
   end
 end
