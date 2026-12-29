@@ -9,7 +9,7 @@ been tried, and there is no API for pins, I2C or displays.
 
 ## Set up
 
-- Ruby 3.2 or later, and `gem install spin-esp32`.
+- Ruby 3.4 or later, and `gem install spin-esp32`.
 - A built checkout of Spinel: the release `2026.12.22.1`, or [our fork](https://github.com/rubyspins/spinel) from commit `57bee475a0` on.
   Set `SPINEL_ROOT` to it, or have its `spinel` on `PATH`. matz/spinel after that release does not build for the board yet:
   its `lib/sp_net.c` needs `SCM_RIGHTS`, which ESP-IDF does not have.
