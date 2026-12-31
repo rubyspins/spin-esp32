@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # Joins a network and reads a page twice. In the emulator the network is called "Emulator"; for a board put yours here.
 require "spin_esp32"
 

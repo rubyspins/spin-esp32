@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require_relative "spin_esp32/store"
 require_relative "spin_esp32/wifi"
 require_relative "spin_esp32/http"
