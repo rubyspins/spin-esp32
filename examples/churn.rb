@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # Allocates for a long time beside a history it keeps, and checks that the free heap stays level.
 
 require "spin_esp32"

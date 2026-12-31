@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinEsp32
   if RUBY_ENGINE == "spinel"
     # The C side of Store. Off the board there is none.
