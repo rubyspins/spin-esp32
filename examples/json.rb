@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require "json"
 
 # JSON is a package of Spinel with C code of its own.

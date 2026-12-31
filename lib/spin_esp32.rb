@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require_relative "spin_esp32/store"
 require_relative "spin_esp32/wifi"
 require_relative "spin_esp32/http"
@@ -40,7 +38,7 @@ end
 
 # The board under a Ruby program.
 module SpinEsp32
-  VERSION = "0.2.1"
+  VERSION = "0.2.2"
 
   @init_count = (@init_count || 0) + 1
 

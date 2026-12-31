@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # Counts how often it was started, and restarts twice. In the emulator and on the board the count survives that.
 require "spin_esp32"
 

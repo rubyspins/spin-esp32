@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # Shows the networks around. The emulator has one, called "Emulator".
 require "spin_esp32"
 
